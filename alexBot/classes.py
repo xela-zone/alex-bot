@@ -7,12 +7,6 @@ import feedparser
 
 
 @dataclass
-class RingRate:
-    times: int = 1
-    rate: float = 1
-
-
-@dataclass
 class FeedConfig:
     tagId: Optional[int]
     feedUrl: str
