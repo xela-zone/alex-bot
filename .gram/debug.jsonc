@@ -1,0 +1,9 @@
+[
+  {
+    "label": "Start Bot",
+    "adapter": "Debugpy",
+    "request": "launch",
+    "program": "bot.py",
+    "cwd": "$GRAM_WORKTREE_ROOT"
+  }
+]
