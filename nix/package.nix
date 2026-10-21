@@ -130,7 +130,7 @@ let
 in
 pkgs.stdenv.mkDerivation {
   pname = "alex-bot";
-  version = "2.5.1";
+  version = "2.6.0";
 
   src = ./..;
 
