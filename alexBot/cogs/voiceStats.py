@@ -1,14 +1,19 @@
 import asyncio
 import datetime
 import logging
-import time
 from typing import Optional, Union
 
 import discord
 from discord import app_commands
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from alexBot.database import GuildConfig, UserConfig, VoiceStat, async_session, select
+from alexBot.database import (
+    UserConfig,
+    VoiceStat,
+    async_session,
+    get_guild_config,
+    select,
+)
 from alexBot.tools import Cog
 
 log = logging.getLogger(__name__)
@@ -43,14 +48,8 @@ class VoiceStats(Cog):
             return
         channel: Union[discord.VoiceChannel, discord.StageChannel] = before.channel or after.channel  # type: ignore
         # ?? can we gather data from this guild?
-        gc = None
+        gc = await get_guild_config(channel.guild.id)
         async with async_session() as session:
-            gc = await session.scalar(select(GuildConfig).where(GuildConfig.guildId == channel.guild.id))
-            if not gc:
-                gc = GuildConfig(guildId=channel.guild.id)
-                session.add(gc)
-                await session.commit()
-
             # ?? are we getting an event for someone leaving?
             LEAVING = bool(before.channel)
 
@@ -171,7 +170,7 @@ class VoiceStats(Cog):
         vs.total_sessions += 1
         # check if user is active in another server we know about
         for guild in member.mutual_guilds:
-            if guild.get_member(member.id).voice is not None:  # type:ignore
+            if (m := guild.get_member(member.id)) and m.voice is not None:
                 log.debug(f"{member=} is active in {guild=}")
                 break
         else:

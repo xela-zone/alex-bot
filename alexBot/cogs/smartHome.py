@@ -99,8 +99,11 @@ class PhoneMonitor(Cog):
                     continue
                 member = g.get_member(MEMBERS[name][0])
                 if not member:
-                    log.debug(f"Skipping {name} because {MEMBERS[name][0]} is not a valid member in {g}")
-                    continue
+                    try:
+                        member = await g.fetch_member(MEMBERS[name][0])
+                    except discord.HTTPException:
+                        log.debug(f"Skipping {name} because {MEMBERS[name][0]} is not a valid member in {g}")
+                        continue
                 g_name = member.display_name
                 for _, locator in TABLE.items():
                     g_name = g_name.rstrip(locator)
@@ -123,7 +126,7 @@ class PhoneMonitor(Cog):
         user = self.bot.get_user(userId)
         if not user:
             return
-        targets = [g for g in user.mutual_guilds if g.get_member(user.id).voice]
+        targets = [g for g in user.mutual_guilds if (m := g.get_member(user.id)) and m.voice]
         if not targets:
             return
 
@@ -234,8 +237,12 @@ class PhoneMonitor(Cog):
             SELF_MOVED = user == member.id
             message = None
             memberList: List[discord.Member] = []
-            if not (targetMember := channel.guild.get_member(user)):
-                return  # user not in server
+            targetMember = channel.guild.get_member(user)
+            if not targetMember:
+                try:
+                    targetMember = await channel.guild.fetch_member(user)
+                except discord.HTTPException:
+                    continue  # user not in server
             if after.channel and not after.channel.permissions_for(targetMember).view_channel:
                 after.channel = None
             log.debug(f"checking {member.display_name} in {channel.guild.name} ({channel.guild.id})")
