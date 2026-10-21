@@ -8,7 +8,6 @@ import discord
 from discord import MessageType, PartialEmoji, app_commands, ui
 from discord.ext import commands
 from emoji_data import EmojiSequence
-from sqlalchemy import select
 
 from alexBot import database as db
 
@@ -153,16 +152,9 @@ class Fun(Cog):
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
-        if message.guild is None:
+        if message.author.bot or message.guild is None:
             return
-        cfg = None
-        async with db.async_session() as session:
-            cfg = await session.scalar(select(db.GuildConfig).where(db.GuildConfig.guildId == message.guild.id))
-            if not cfg:
-                # we need to create a new default config for this guild
-                async with session.begin():
-                    cfg = db.GuildConfig(guildId=message.guild.id)
-                    session.add(cfg)
+        cfg = await db.get_guild_config(message.guild.id)
         if cfg.ayy:
             if AYYGEN.fullmatch(message.content):
                 await message.reply("lmao", mention_author=False)

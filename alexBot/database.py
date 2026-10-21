@@ -220,3 +220,27 @@ async_session = async_sessionmaker(
     engine,
     expire_on_commit=False,
 )
+
+_guild_config_cache: dict[int, GuildConfig] = {}
+
+
+async def get_guild_config(guild_id: int) -> GuildConfig:
+    if guild_id in _guild_config_cache:
+        return _guild_config_cache[guild_id]
+
+    async with async_session() as session:
+        cfg = await session.scalar(select(GuildConfig).where(GuildConfig.guildId == guild_id))
+        if not cfg:
+            cfg = GuildConfig(guildId=guild_id)
+            session.add(cfg)
+            await session.commit()
+        _guild_config_cache[guild_id] = cfg
+        return cfg
+
+
+def clear_guild_config_cache(guild_id: Optional[int] = None):
+    if guild_id is None:
+        _guild_config_cache.clear()
+    else:
+        _guild_config_cache.pop(guild_id, None)
+

@@ -7,7 +7,13 @@ from discord.ext.commands.errors import BadBoolArgument
 from sqlalchemy import select
 
 from alexBot.classes import googleVoices
-from alexBot.database import GuildConfig, UserConfig, async_session
+from alexBot.database import (
+    GuildConfig,
+    UserConfig,
+    async_session,
+    clear_guild_config_cache,
+    get_guild_config,
+)
 
 from ..tools import Cog, convert_to_bool
 
@@ -131,26 +137,23 @@ class Configs(Cog):
             setattr(uc, key, val)
             session.add(uc)
             await session.commit()
+            if config_type == 'guild':
+                clear_guild_config_cache(lookUpID)
         await interaction.response.send_message(
             f"Set {key} to {val}", ephemeral=config_type != 'guild'
         )
 
     @configGuildCommandGroup.command(name="show", description="shows the current config")
     async def guild_showConfig(self, interaction: discord.Interaction):
-        async with async_session() as session:
-            config = await session.scalar(select(GuildConfig).where(GuildConfig.guildId == interaction.guild.id))
-            if not config:
-                config = GuildConfig(guildId=interaction.guild.id)
-                session.add(config)
-                await session.commit()
-            embed = discord.Embed()
-            embed.title = f"Guild Config for {interaction.guild.name}"
-            embed.set_author(
-                name=interaction.guild.name, icon_url=interaction.guild.icon.url if interaction.guild.icon else None
-            )
-            for key in config.__config_keys__:
-                embed.add_field(name=key, value=f"{getattr(config, key)}\n{GuildConfig.__config_docs__[key]}")
-            await interaction.response.send_message(embed=embed, ephemeral=False)
+        config = await get_guild_config(interaction.guild.id)
+        embed = discord.Embed()
+        embed.title = f"Guild Config for {interaction.guild.name}"
+        embed.set_author(
+            name=interaction.guild.name, icon_url=interaction.guild.icon.url if interaction.guild.icon else None
+        )
+        for key in config.__config_keys__:
+            embed.add_field(name=key, value=f"{getattr(config, key)}\n{GuildConfig.__config_docs__[key]}")
+        await interaction.response.send_message(embed=embed, ephemeral=False)
 
     @configGuildCommandGroup.command(name="set", description="sets a config value")
     @app_commands.choices(
