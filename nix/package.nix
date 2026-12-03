@@ -4,7 +4,7 @@ let
   # Custom Python dependency: geomag (from custom fork)
   geomag = pkgs.python3Packages.buildPythonPackage rec {
     pname = "geomag";
-    version = "1.0.0";
+    version = "0.9.2015";
     pyproject = true;
     build-system = [ pkgs.python3Packages.setuptools ];
     src = pkgs.fetchFromGitHub {
@@ -51,15 +51,15 @@ let
   # Custom Python dependency: davey (DAVE protocol E2EE)
   davey = pkgs.python3Packages.buildPythonPackage rec {
     pname = "davey";
-    version = "0.1.6";
+    version = "0.2.0";
     format = "wheel";
     src = pkgs.python3Packages.fetchPypi rec {
       inherit pname version format;
-      dist = "cp313";
-      python = "cp313";
-      abi = "cp313";
-      platform = "manylinux_2_17_x86_64.manylinux2014_x86_64";
-      sha256 = "b2bf56e88588c4e00690b9e5f81b09121855a338349ada0d2899c08270159cf3";
+      dist = "cp314";
+      python = "cp314";
+      abi = "cp314";
+      platform = "manylinux2014_x86_64.manylinux_2_17_x86_64";
+      sha256 = "a517e3841a8023432c3a675748599b102ff7da7b111afa7e3dd7acfafb8a7a3e";
     };
     doCheck = false;
   };
